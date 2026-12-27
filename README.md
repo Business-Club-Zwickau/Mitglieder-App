@@ -73,8 +73,8 @@ node --version
 ### 3. Repository herunterladen
 ```
 cd %USERPROFILE%\Documents
-git clone https://github.com/Business-Club-Zwickau/Zertifikat-App.git
-cd Zertifikat-App
+git clone https://github.com/Business-Club-Zwickau/Mitglieder-App.git
+cd Mitglieder-App
 npm ci
 ```
 Dafür ist keine Anmeldung nötig. `npm ci` lädt die Bausteine der App und ist meist in unter einer Minute fertig. Alle weiteren Befehle gibst du in diesem Ordner ein.

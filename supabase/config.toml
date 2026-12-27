@@ -1,6 +1,6 @@
 # Einstellungen des Supabase-Projekts. Vorschau: npx supabase config diff
 # Einspielen: npx supabase config push. Nicht genannte Einstellungen bleiben unverändert.
-project_id = "zertifikat-app"
+project_id = "mitglieder-app"
 
 [auth]
 # Adresse der App, kommt aus der Datei .env.
