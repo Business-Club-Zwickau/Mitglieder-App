@@ -4,7 +4,8 @@ Hier fängst du an, wenn du dich um die Technik kümmerst.
 
 | Du willst … | Lies |
 |---|---|
-| die App einrichten, starten, veröffentlichen | diese Datei |
+| die App auf einem neuen Rechner übernehmen | [Schritt für Schritt](#neuer-rechner-schritt-für-schritt) |
+| die App ändern und veröffentlichen | diese Datei |
 | den Code verstehen und ändern | [ARCHITEKTUR.md](ARCHITEKTUR.md) |
 | verstehen, wie alles zusammenhängt, ohne Informatiker zu sein | [LERNSKRIPT.md](LERNSKRIPT.md) |
 | wissen, welche Regeln gelten (Punkte, Rechte, Datenschutz, Gestaltung) | [CLAUDE.md](CLAUDE.md), verbindlich für Menschen und KI |
@@ -35,24 +36,88 @@ Oft gesucht:
 | Logo in der Kopfzeile | `src/logo.svg` (Fassung „Logo WR“, ohne leeren Rand) |
 | App-Symbol | `public/` (`icon-maskable-512.png` hat mehr Rand, weil Android es rund zuschneidet) |
 
-## Einrichten
-Nötig sind [Node.js](https://nodejs.org) (Version 24) und Git.
+## Neuer Rechner: Schritt für Schritt
+Für alle, die die App übernehmen. Der alte Rechner wird dafür nicht gebraucht. Beschrieben ist Windows, auf Mac und Linux sind die Befehle in Schritt 3 bis 5 gleich, außer `copy` (dort `cp`) und `notepad`.
+
+Nur die App bedienen, also Mitglieder, Events und Zertifikate? Dafür brauchst du nichts davon, das geht im Browser ([BETRIEB.md](BETRIEB.md)).
+
+### 1. Zugänge bereitlegen
+Alles steht in der KeePassXC-Datei des Vereins, **nie bei GitHub, in einer Mail oder in einem Chat**. Lass dir die Datei und getrennt davon ihr Passwort geben.
+
+| Eintrag in KeePassXC | Wofür | Falls er fehlt |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Adresse der Datenbank | Supabase → Project Settings → API |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | öffentlicher Schlüssel der App | Supabase → Project Settings → API Keys, nur „publishable“ |
+| `APP_URL` | Adresse der App, mit Schrägstrich am Ende | GitHub → Settings → Pages |
+| Supabase-Konto | Datenbank verwalten | ein anderer Besitzer der Supabase-Organisation lädt dich ein |
+| Datenbank-Passwort | direkter Zugriff auf die Datenbank, selten nötig | in Supabase in den Einstellungen der Datenbank neu setzen |
+| GitHub-Konto mit Rechten an `Business-Club-Zwickau` | Code ändern und veröffentlichen | ein anderer Besitzer der Organisation lädt dich ein |
+| Wiederherstellungscodes für beide Konten | falls das Handy für die Anmeldung weg ist | im jeweiligen Konto neu erzeugen |
+| später: Domain-Anbieter, Brevo-Konto, SMTP-Schlüssel | Adresse und Mailversand | siehe [UMZUG_DOMAIN.md](UMZUG_DOMAIN.md) |
+
+Den geheimen Schlüssel von Supabase (`secret` oder `service_role`) brauchst du nirgends. Er bleibt bei Supabase.
+
+### 2. Programme installieren
+Jeweils die Standardeinstellungen übernehmen:
+1. [KeePassXC](https://keepassxc.org), öffnet die Datei mit den Zugängen
+2. [Git](https://git-scm.com), lädt den Code herunter und hoch
+3. [Node.js](https://nodejs.org), Fassung „LTS“, mindestens Version 24
+
+Danach die **Eingabeaufforderung** öffnen (Startmenü, `cmd` eintippen). Nicht PowerShell nehmen, dort sperrt Windows den Befehl `npm` oft. Zur Kontrolle, beide müssen eine Versionsnummer zeigen:
 
 ```
+git --version
+node --version
+```
+
+### 3. Repository herunterladen
+```
+cd %USERPROFILE%\Documents
 git clone https://github.com/Business-Club-Zwickau/Zertifikat-App.git
 cd Zertifikat-App
 npm ci
 ```
+Dafür ist keine Anmeldung nötig. `npm ci` lädt die Bausteine der App und ist meist in unter einer Minute fertig. Alle weiteren Befehle gibst du in diesem Ordner ein.
 
-Danach `.env.example` als `.env` kopieren und die Werte aus Supabase eintragen (Project Settings → API Keys). Nur den **öffentlichen** Schlüssel (publishable) verwenden. `.env` wird nie hochgeladen.
+### 4. Schlüssel eintragen
+```
+copy .env.example .env
+notepad .env
+```
+Die drei Werte aus KeePassXC jeweils direkt hinter das `=` schreiben, ohne Leerzeichen und Anführungszeichen, dann speichern. `.env` bleibt auf deinem Rechner, Git lädt sie nie hoch.
 
-## Lokal starten
+### 5. App starten
 ```
 npm run dev
 ```
-Die App läuft dann unter http://localhost:5173.
+Im Browser http://localhost:5173 öffnen, die Anmeldeseite erscheint. Du meldest dich mit deinem normalen Konto der App an. Beenden mit `Strg` + `C`.
 
 **Vorsicht:** Mit den Werten der echten Datenbank in `.env` gilt alles, was du dort änderst, auch für die Mitglieder. Zum Entwickeln nimm ein eigenes Testprojekt.
+
+Läuft alles? Diese Befehle prüfen den Code, ohne die echte Datenbank zu berühren. Beide müssen ohne Fehler enden:
+
+```
+npm test
+npm run build
+```
+
+### 6. Erst wenn du etwas ändern willst
+- **Code hochladen:** Einmalig Namen und Mailadresse eintragen, beide sind bei GitHub öffentlich sichtbar. Beim ersten `git push` öffnet sich der Browser zur Anmeldung bei GitHub. Weiter bei [Veröffentlichen](#veröffentlichen).
+
+```
+git config --global user.name "Dein Name"
+git config --global user.email "deine Adresse"
+```
+
+- **Datenbank ändern:** Einmalig bei Supabase anmelden, siehe [Datenbank ändern](#datenbank-ändern).
+
+### Wenn es klemmt
+| Meldung | Lösung |
+|---|---|
+| `npm` „kann nicht geladen werden, da die Ausführung von Skripts … deaktiviert ist“ | Du bist in PowerShell. Nimm die Eingabeaufforderung. |
+| `git` oder `node` „ist entweder falsch geschrieben oder konnte nicht gefunden werden“ | Fenster schließen und neu öffnen, sonst das Programm noch einmal installieren. |
+| Die Seite bleibt weiß | In `.env` fehlt ein Wert. Eintragen, dann `npm run dev` neu starten. |
+| Eine andere Adresse als 5173 wird angezeigt | Die App läuft schon in einem anderen Fenster. Dort beenden. |
 
 ## Testprojekt anlegen (empfohlen)
 Der Gratis-Tarif von Supabase erlaubt zwei Projekte. So probierst du gefahrlos aus:
